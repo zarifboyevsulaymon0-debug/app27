@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto Vault PRO - Junior Security</title>
+    <style>
+        :root { --bg: #0f172a; --gold: #fbbf24; --card: #1e293b; --text: #f8fafc; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 20px; display: flex; justify-content: center; }
+        .vault-container { background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 30px; width: 100%; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
+        .input-group { margin-bottom: 15px; }
+        input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: var(--gold); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .password-list { margin-top: 25px; border-top: 1px solid #334155; padding-top: 15px; }
+        .item { background: #0f172a; padding: 10px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--gold); }
+        .decrypt-btn { background: #334155; color: white; width: auto; font-size: 10px; padding: 5px 10px; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="vault-container">
+    <h2>🔐 CRYPTO VAULT v5.0</h2>
+    <p style="font-size: 12px; text-align: center; color: #94a3b8;">Parollaringiz shifrlangan holda saqlanadi!</p>
+
+    <div class="input-group">
+        <input type="text" id="siteName" placeholder="Sayt nomi (masalan: Instagram)">
+    </div>
+    <div class="input-group">
+        <input type="password" id="sitePass" placeholder="Parol">
+    </div>
+    <div class="input-group">
+        <input type="password" id="masterKey" placeholder="Master Key (Shifrlash kaliti)">
+    </div>
+    <button onclick="saveSecret()">SHIFRLASH VA SAQLASH 📥</button>
+
+    <div class="password-list" id="vaultList"></div>
+</div>
+
+<script>
+    // Shifrlash funksiyasi (Bbase64 + XOR Junior darajadagi mantiq)
+    function crypt(text, key) {
+        return btoa(text.split('').map((char, i) => 
+            String.fromCharCode(char.charCodeAt(0) ^ key.charCodeAt(i % key.length))
+        ).join(''));
+    }
+
+    let storage = JSON.parse(localStorage.getItem('myVault')) || [];
+
+    function saveSecret() {
+        const site = document.getElementById('siteName').value;
+        const pass = document.getElementById('sitePass').value;
+        const key = document.getElementById('masterKey').value;
+
+        if (site && pass && key) {
+            const encrypted = crypt(pass, key);
+            storage.push({ site, encrypted });
+            localStorage.setItem('myVault', JSON.stringify(storage));
+            render();
+            alert("Parol shifrlanib saqlandi!");
+        } else {
+            alert("Barcha maydonlarni to'ldiring!");
+        }
+    }
+
+    function decryptItem(index) {
+        const key = prompt("Master Keyni kiriting:");
+        if (key) {
+            try {
+                const item = storage[index];
+                const decrypted = crypt(atob(item.encrypted), key);
+                alert(`${item.site} uchun parol: ${decrypted}`);
+            } catch (e) {
+                alert("Kalit noto'g'ri!");
+            }
+        }
+    }
+
+    function render() {
+        const list = document.getElementById('vaultList');
+        list.innerHTML = '';
+        storage.forEach((item, i) => {
+            list.innerHTML += `
+                <div class="item">
+                    <span><strong>${item.site}</strong> (Shifrlangan)</span>
+                    <button class="decrypt-btn" onclick="decryptItem(${i})">OCHISH 🔓</button>
+                </div>
+            `;
+        });
+    }
+
+    render();
+</script>
+</body>
+</html>
